@@ -1,14 +1,15 @@
-# Core (versions pinned once the Kaggle environment is frozen; see requirements-kaggle.txt)
-torch
-torchvision
-torchxrayvision
-pydicom
-grad-cam
-captum
-numpy
-pandas
-scikit-learn
-scikit-image
-scipy
-matplotlib
+# Pinned to the local evaluation/XAI environment (.venv-xai).
+# Kaggle training used the T4 image's preinstalled torch plus torchxrayvision and pydicom.
+torch==2.15.0
+torchvision==0.29.2
+torchxrayvision==1.5.7
+pydicom==3.0.2
+grad-cam==1.5.7
+captum==0.9.0
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1
+scikit-image==0.26.0
+scipy==1.18.1
+matplotlib==3.11.2
 tqdm

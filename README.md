@@ -1,5 +1,7 @@
 # Is the model looking at the lungs? Detecting and fixing view bias in a chest X-ray classifier with XAI
 
+[![tests](https://github.com/xabieralbizu2/V1_XRay_xAI/actions/workflows/tests.yml/badge.svg)](https://github.com/xabieralbizu2/V1_XRay_xAI/actions/workflows/tests.yml)
+
 **Author:** Xabier Albizu Arias
 **Status:** ✅ Stages 1–6 complete. Report in progress.
 
@@ -22,8 +24,10 @@ The full protocol, decisions and limitations are in [`docs/PROYECTO.md`](docs/PR
 ```text
 xai-cxr-shortcuts/
 ├── README.md              # this file, updated stage by stage
-├── pyproject.toml         # makes src/ installable (pip install -e .)
-├── requirements.txt
+├── pyproject.toml         # package, pinned dependencies, pytest and ruff config
+├── requirements.txt       # pinned versions of the evaluation environment
+├── requirements-dev.txt   # pytest, ruff
+├── .github/workflows/     # CI: lint and tests on every push
 ├── data/README.md         # how to obtain the data (not redistributed)
 ├── docs/
 │   ├── PROYECTO.md        # question, models, frozen metrics, findings, limitations
@@ -39,6 +43,7 @@ xai-cxr-shortcuts/
 ├── results/               # aggregated metrics only (no per-patient data)
 ├── splits/
 │   └── patient_splits.csv # patientId + split (no labels)
+├── tests/                 # unit tests for metrics, splits, adversary and XAI metrics
 └── src/
     ├── data.py            # labels, DICOM metadata, data root discovery
     ├── splits.py          # patient-level stratified splits
@@ -71,6 +76,18 @@ pip install -e .
 ```
 
 Then follow [`data/README.md`](data/README.md) to download the RSNA data.
+
+**Tests.** They use synthetic data and the published CSVs, so no RSNA data or GPU is needed:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+They check that the primary metrics behave as claimed (for example, a constant "AP bonus" leaves
+within-view AUC unchanged but raises view leakage and the Normal false-positive gap), that the
+published verdict in `results/stage6_verdict.csv` follows from the published metrics, that the
+patient splits are disjoint, and that the gradient reversal layer flips the gradient by −λ.
 
 **Kaggle (training).** Attach the RSNA competition as input and enable a GPU (T4):
 
