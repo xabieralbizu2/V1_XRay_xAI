@@ -5,16 +5,14 @@
 [![tests](https://github.com/xabieralbizu2/V1_XRay_xAI/actions/workflows/tests.yml/badge.svg)](https://github.com/xabieralbizu2/V1_XRay_xAI/actions/workflows/tests.yml)
 · [Report (PDF)](docs/report.pdf) · [Weights](https://huggingface.co/xabieralbizu2/xray-view-shortcut) · Author: Xabier Albizu Arias
 
-![Final results on the test set](docs/figures/stage6_bias_summary.png)
+![Demo: E1 vs debiased E4 on selected test X-rays](docs/demo.gif)
+*Selected test cases. Left: E1. Right: E4. The heatmap is the exact class activation map. On a healthy portable AP film, E1 raises a false alarm from the black border next to the "PORTABLE" marker; E4 does not.*
 
 ## The story in 30 seconds
 
 A pneumonia detector fine-tuned on RSNA looks good: **test AUC 0.865**. But chest X-rays come in two views. **AP** films are taken in bed on sicker patients, **PA** films standing on patients who can walk. In this data, pneumonia is 4× more common in AP. The model learned to use that.
 
 - **Diagnosis.** Among *healthy* patients only, the model flags **18.4 % of AP films vs 2.8 % of PA films**. The usual check (AUC within each view) is blind to this, so a standard evaluation would have approved the model.
-![Grad-CAM on the healthy AP films the model scores highest](docs/figures/gradcam_normal_ap_top.png)
-*Healthy AP films that E1 scores highest, with Grad-CAM. Green: lung mask. Is the model looking at the lungs?*
-
 - **The explanations needed checking too.** Integrated Gradients gave the most convincing heatmaps and **failed the sanity check**. The two methods that passed disagreed about where the evidence lies. The exact, faithful-by-construction class activation map sided with the less plausible one.
 - **The obvious fix makes things worse.** Cropping the image to the lungs *increases* the bias: the view can be read from the whole image, not just from text markers or cables.
 - **What works.** A label-conditional adversary cuts the healthy false-alarm gap from **15.6 to 6.0 percentage points**, keeps within-view AUC within 0.01, and its explanations still point at the lesions.
@@ -23,15 +21,9 @@ A pneumonia detector fine-tuned on RSNA looks good: **test AUC 0.865**. But ches
 
 **1. Check the explanations first.** Randomise the model layer by layer: a faithful map should fall apart. The CAM methods do. Integrated Gradients keeps the anatomy, so it behaves partly like an edge detector, and it was dropped.
 
-![Cascading parameter randomisation](docs/figures/sanity_randomisation_examples.png)
-
 **2. The valid maps disagree.** Mean maps over healthy studies: one method says outside the lungs, the other inside. The exact class activation map at the last layer, faithful by construction, sides with "outside".
 
-![Mean attribution, healthy AP vs PA](docs/figures/mean_attribution_normal_ap_pa.png)
-
-**3. So intervene on the image.** Blurring everything outside the lungs (no text, no cables) leaves the bias unchanged. Blurring the lungs leaves it too. The view is written all over the image, which is why cropping to the lungs cannot fix it.
-
-![Input interventions](docs/figures/masking_conditions.png)
+**3. So intervene on the image.** Blurring everything outside the lungs (no text, no cables) leaves the bias unchanged. Blurring the lungs leaves it too. The view is written all over the image in coarse features (framing, borders, body outline), which is why cropping to the lungs cannot fix it.
 
 ## Results (test set, single pass)
 
