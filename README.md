@@ -3,7 +3,7 @@
 **Detecting, locating and fixing a hidden shortcut in a chest X-ray classifier with explainable AI.**
 
 [![tests](https://github.com/xabieralbizu2/V1_XRay_xAI/actions/workflows/tests.yml/badge.svg)](https://github.com/xabieralbizu2/V1_XRay_xAI/actions/workflows/tests.yml)
-· [Report (PDF)](docs/report.pdf) · Author: Xabier Albizu Arias
+· [Report (PDF)](docs/report.pdf) · [Weights](https://huggingface.co/xabieralbizu2/xray-view-shortcut) · Author: Xabier Albizu Arias
 
 ![Final results on the test set](docs/figures/stage6_bias_summary.png)
 
@@ -64,7 +64,14 @@ pip install -r requirements.txt && pip install -e .
 pytest   # synthetic data + published CSVs, no GPU or RSNA data needed
 ```
 
-Data: see [`data/README.md`](data/README.md) (RSNA Pneumonia, Kaggle; not redistributed). Training ran on a Kaggle T4 (`notebooks/03_finetune.ipynb`, `notebooks/05_kaggle_train_fixes.ipynb`). Evaluation and explanations run locally (`notebooks/04*`, `notebooks/06_final_evaluation.ipynb`). Trained weights: *link to be added*.
+Data: see [`data/README.md`](data/README.md) (RSNA Pneumonia, Kaggle; not redistributed). Training ran on a Kaggle T4 (`notebooks/03_finetune.ipynb`, `notebooks/05_kaggle_train_fixes.ipynb`). Evaluation and explanations run locally (`notebooks/04*`, `notebooks/06_final_evaluation.ipynb`). Trained weights: [huggingface.co/xabieralbizu2/xray-view-shortcut](https://huggingface.co/xabieralbizu2/xray-view-shortcut).
+
+```python
+from huggingface_hub import hf_hub_download
+from src.train import load_trained
+path = hf_hub_download("xabieralbizu2/xray-view-shortcut", "e4_lam0.3_seed0.pt")
+model = load_trained(path, device)
+```
 
 ```text
 src/        data, splits, models, training (E1/E2/E4), adversary, XAI methods, metrics
