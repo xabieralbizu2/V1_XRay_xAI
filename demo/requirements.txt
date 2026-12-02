@@ -1,0 +1,10 @@
+torch
+torchvision
+torchxrayvision==1.5.7
+gradio
+huggingface_hub
+pydicom
+scikit-image
+matplotlib
+numpy
+pillow
