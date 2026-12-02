@@ -65,7 +65,15 @@ path = hf_hub_download("xabieralbizu2/xray-view-shortcut", "e4_lam0.3_seed0.pt")
 model = load_trained(path, device)
 ```
 
+**Demo (local).** Compare E1 and E4 on your own X-ray, with the exact class activation map (downloads the weights from Hugging Face):
+
+```bash
+pip install gradio
+python demo/app.py   # then open http://127.0.0.1:7860
+```
+
 ```text
+demo/       Gradio app: E1 vs E4 with exact CAM
 src/        data, splits, models, training (E1/E2/E4), adversary, XAI methods, metrics
 notebooks/  one notebook per stage, 01 → 06
 results/    aggregated metrics behind every number above

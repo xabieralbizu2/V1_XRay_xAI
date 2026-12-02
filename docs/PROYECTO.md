@@ -2,7 +2,7 @@
  
 **Final project, Explainable AI** · Master in Advanced Artificial Intelligence, ICAI · 2026/2027
 **Author:** Xabier Albizu Arias
-**Status:** v0.4 (15/11/2026). Stages 1–6 done. Report in progress.
+**Status:** v0.4 (15/11/2026). Stages 1–6 done. Report final (docs/report.pdf).
  
 ## 1. Question
  
@@ -75,7 +75,7 @@ A fix **succeeds** if it meets M1 and M3. Results are the mean logit of the 3 se
 | E4, λ = 1, seed 0 | 0.798 | 0.846 | 0.419 | 0.837 |
 | E4, λ = 3, 3 seeds | 0.796–0.799 | 0.841–0.845 | 0.373–0.417 | 0.822 |
  
-- **E2 does not remove the bias.** With only the lungs visible, leakage stays at 0.82. The bias lives in the lung region (H2), not in text, cables or borders, so the lung-cropping fix of Aslani et al. (2022) does not apply here. E2 is kept as the diagnostic test, not as a fix.
+- **E2 does not remove the bias.** With only the lungs visible, leakage stays at 0.82. The lung region is sufficient to read the view (H2 in this sense), and fine cues outside the lungs (text, cables) are not needed; coarse cues outside (framing, borders, body outline) are not ruled out. Either way, the lung-cropping fix of Aslani et al. (2022) does not apply here. E2 is kept as the diagnostic test, not as a fix.
 - **E4 removes the leakage without losing within-view AUC** at λ = 0.3.
 - **Stronger λ over-corrects:** leakage falls below 0.5, which means healthy PA studies now score higher than healthy AP ones. The reason: the adversary only knows *opacity yes/no*. AP negatives are mostly *Not Normal* (sicker patients), PA negatives are half *Normal*. Making the two negative groups look alike pushes all AP scores down, so Normal AP ends below Normal PA. The negative class hides two subgroups that differ by view (hidden stratification).
 - **λ choice.** Rule: among λ > 0 whose within-view AUC is at most 0.01 below λ = 0, take the one with validation leakage closest to 0.5 → **λ = 0.3**.
@@ -98,7 +98,7 @@ Seed-ensemble scores, thresholds at 90 % sensitivity set on validation, 95 % boo
 - **E4 succeeds**: gap 15.6 → 6.0 pp, within-view AUC AP +0.001 and PA −0.006 [−0.012, −0.001], stable across seeds (5.6–6.8 pp). Its explanations still point at the lesions as often as E1's (0.70 vs 0.72 in AP). Leakage over-shoots to 0.41, further than on validation.
 - **The per-view threshold also succeeds**, by over-correcting (healthy PA now flagged more often than healthy AP, 14.8 % vs 8.8 %) while equalising sensitivity between views.
 - **The two fixes trade different errors.** Healthy patients flagged (of 1,302): E1 75, per-view threshold 178, E4 98. Opacities missed (of 902): 85, 103, 107. E4 needs no view at inference and gives far fewer false alarms; the per-view threshold equalises detection between views. The choice depends on the clinical cost of each error. Both miss about 20 more opacities than E1, because part of E1's AP sensitivity came from the shortcut.
-**Answer to the question.** The view shortcut can be removed without losing within-view performance, but not by hiding the outside of the lungs: the bias lives in the lung region itself. Deconfounding the score and recalibrating per view both work, with different trade-offs.
+**Answer to the question.** The view shortcut can be removed without losing within-view performance, but not by hiding the outside of the lungs: the view can be read from the whole image, in coarse features both inside and outside the lungs. Deconfounding the score and recalibrating per view both work, with different trade-offs.
  
 ### Hypotheses: outcome
  
